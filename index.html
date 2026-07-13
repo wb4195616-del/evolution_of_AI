@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History and Evolution of AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700;1,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — Uber-inspired binary contrast, forced dark
+   =========================================== */
+:root{
+  --bg:#000000;
+  --bg-panel:#0b0b0b;
+  --bg-panel-2:#111111;
+  --text:#ffffff;
+  --text-dim:rgba(255,255,255,.60);
+  --text-dimmer:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.14);
+  --line-soft:rgba(255,255,255,.07);
+  --green:#22c55e;
+  --red:#ef4444;
+  --font-display:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --dur:.7s;
+  --stage-bg:#000;
+  --slide-bg:#000;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#000;}
+body{font-family:var(--font-display);color:var(--text);-webkit-font-smoothing:antialiased;}
+
+/* ===========================================
+   FIXED 16:9 STAGE — mandatory base (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff);}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff);}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;}
+img,video,canvas,svg{max-width:100%;max-height:100%;}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#000;}
+  .deck-viewport{position:static;overflow:visible;background:#000;}
+  .deck-stage{position:static;width:auto;height:auto;transform:none !important;background:none;}
+  .slide{position:relative;display:block !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;width:1920px;height:1080px;break-after:page;page-break-after:always;}
+  .slide:last-child{break-after:auto;page-break-after:auto;}
+  .deck-controls{display:none !important;}
+  .stage-chrome{display:none !important;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.2s !important;}}
+
+/* ===========================================
+   SLIDE BASE
+   =========================================== */
+.slide{background:
+    radial-gradient(ellipse 1200px 700px at 82% -10%, rgba(255,255,255,.05), transparent 60%),
+    radial-gradient(ellipse 900px 600px at -5% 110%, rgba(255,255,255,.04), transparent 55%),
+    #000;
+}
+.slide-inner{position:relative;width:100%;height:100%;padding:0 128px;}
+
+/* faint grid texture, uber-map style */
+.grid-tex{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 700px 700px at center, #000 40%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 700px 700px at center, #000 40%, transparent 75%);
+}
+
+/* ===========================================
+   CHROME — persistent wordmark / counter / nav
+   =========================================== */
+.stage-chrome{position:absolute;inset:0;z-index:50;pointer-events:none;}
+.stage-chrome .wordmark{position:absolute;top:56px;left:64px;font-weight:700;font-size:20px;letter-spacing:.01em;display:flex;align-items:center;gap:10px;color:var(--text);}
+.stage-chrome .wordmark .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(34,197,94,.8);}
+.stage-chrome .wordmark small{font-weight:500;color:var(--text-dimmer);font-size:14px;letter-spacing:.06em;margin-left:2px;}
+.stage-chrome .counter{position:absolute;bottom:52px;right:64px;font-family:var(--font-mono);font-size:15px;color:var(--text-dimmer);letter-spacing:.04em;}
+.deck-controls-inner{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;gap:14px;pointer-events:auto;}
+.nav-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease);}
+.nav-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);transform:translateY(-2px);}
+.nav-btn:active{transform:translateY(0) scale(.94);}
+.progress-track{position:absolute;top:0;left:0;height:3px;background:var(--green);z-index:60;transition:width .5s var(--ease);box-shadow:0 0 12px rgba(34,197,94,.6);}
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   =========================================== */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);}
+.slide.visible .reveal{opacity:1;transform:translateY(0);}
+.slide.visible .reveal:nth-child(1){transition-delay:.05s;}
+.slide.visible .reveal:nth-child(2){transition-delay:.16s;}
+.slide.visible .reveal:nth-child(3){transition-delay:.27s;}
+.slide.visible .reveal:nth-child(4){transition-delay:.38s;}
+.slide.visible .reveal:nth-child(5){transition-delay:.49s;}
+.reveal-scale{opacity:0;transform:scale(.92);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);transition-delay:.3s;}
+.slide.visible .reveal-scale{opacity:1;transform:scale(1);}
+.stagger > *{opacity:0;transform:translateY(28px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+.slide.visible .stagger > *:nth-child(1){transition-delay:.3s;opacity:1;transform:translateY(0);}
+.slide.visible .stagger > *:nth-child(2){transition-delay:.42s;opacity:1;transform:translateY(0);}
+.slide.visible .stagger > *:nth-child(3){transition-delay:.54s;opacity:1;transform:translateY(0);}
+.slide.visible .stagger > *:nth-child(4){transition-delay:.66s;opacity:1;transform:translateY(0);}
+
+/* ===========================================
+   SHARED TYPE COMPONENTS
+   =========================================== */
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 18px 9px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;letter-spacing:.03em;color:var(--text-dim);font-weight:500;}
+.badge .b-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:15px;letter-spacing:.14em;color:var(--text-dimmer);text-transform:uppercase;margin-bottom:22px;}
+.eyebrow .rule{width:26px;height:1px;background:var(--text-dimmer);}
+em{font-style:italic;font-weight:400;color:var(--text-dim);}
+h1 em, h2 em{color:var(--text);font-weight:400;}
+
+/* ===========================================
+   LAYOUT: TITLE SLIDE
+   =========================================== */
+.title-slide .slide-inner{display:flex;flex-direction:column;justify-content:center;height:100%;max-width:1180px;}
+.title-slide h1{font-size:124px;line-height:1.01;font-weight:700;letter-spacing:-.02em;margin:34px 0 30px;}
+.title-slide h1 em{font-style:italic;font-weight:400;}
+.title-slide .sub{font-size:26px;line-height:1.55;color:var(--text-dim);max-width:660px;font-weight:400;margin-bottom:48px;}
+.title-actions{display:flex;gap:14px;margin-bottom:64px;}
+.btn{border:none;border-radius:999px;padding:18px 30px;font-family:var(--font-display);font-size:16px;font-weight:700;cursor:pointer;transition:transform .25s var(--ease),background .25s var(--ease);}
+.btn-primary{background:#fff;color:#000;}
+.btn-primary:hover{transform:translateY(-2px);background:#eee;}
+.btn-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line);}
+.btn-ghost:hover{background:rgba(255,255,255,.12);}
+.presenter-row{display:flex;gap:14px;flex-wrap:wrap;}
+.presenter-chip{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);}
+.presenter-chip .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2a2a2a,#0a0a0a);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text-dim);}
+.presenter-chip .info .name{font-size:14.5px;font-weight:700;color:var(--text);}
+.presenter-chip .info .roll{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dimmer);letter-spacing:.03em;}
+.college-line{position:absolute;left:128px;bottom:52px;font-family:var(--font-mono);font-size:14px;color:var(--text-dimmer);letter-spacing:.05em;}
+
+/* Hero graphic — dashed route / timeline card */
+.route-card{position:absolute;right:128px;top:50%;transform:translateY(-50%);width:660px;height:760px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(160deg,#0d0d0d,#000);overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6);}
+.route-card .grid-tex{opacity:.9;}
+.route-card svg{position:absolute;inset:0;width:100%;height:100%;}
+.route-path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.5;stroke-dasharray:9 10;stroke-linecap:round;}
+.route-node{position:absolute;display:flex;align-items:center;gap:10px;}
+.route-node .dot-ring{width:14px;height:14px;border-radius:50%;background:#000;border:2px solid var(--green);box-shadow:0 0 16px rgba(34,197,94,.65);}
+.route-node .dot-ring.plain{border-color:rgba(255,255,255,.55);box-shadow:none;}
+.route-chip{background:rgba(0,0,0,.75);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:10px 14px;}
+.route-chip .yr{font-family:var(--font-mono);font-size:12px;color:var(--green);letter-spacing:.04em;}
+.route-chip .ev{font-size:14px;font-weight:700;color:#fff;margin-top:2px;}
+.route-corner-badge{position:absolute;top:26px;left:26px;}
+.route-corner-tag{position:absolute;top:26px;right:26px;font-family:var(--font-mono);font-size:12px;color:var(--text-dimmer);border:1px solid var(--line);border-radius:999px;padding:6px 12px;}
+
+/* ===========================================
+   LAYOUT: HERO (type A)
+   =========================================== */
+.hero-layout{display:flex;align-items:center;height:100%;}
+.hero-left{max-width:800px;}
+.hero-left h1{font-size:98px;line-height:1.03;font-weight:700;letter-spacing:-.015em;margin:30px 0 26px;}
+.hero-left .sub{font-size:24px;line-height:1.55;color:var(--text-dim);max-width:600px;}
+
+/* ===========================================
+   LAYOUT: THREE COLUMN (type B)
+   =========================================== */
+.columns-layout{padding-top:150px;}
+.col-header{max-width:900px;margin-bottom:80px;}
+.col-header h2{font-size:66px;line-height:1.08;font-weight:700;letter-spacing:-.015em;margin-bottom:20px;}
+.col-header .sub{font-size:22px;color:var(--text-dim);max-width:760px;line-height:1.5;}
+.col-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);}
+.col-card{padding:40px 40px 0 0;border-right:1px solid var(--line);position:relative;min-height:330px;}
+.col-card:last-child{border-right:none;}
+.col-card .num{position:absolute;top:38px;right:0;font-family:var(--font-mono);font-size:14px;color:var(--text-dimmer);}
+.col-card .icon{width:52px;height:52px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:34px;}
+.col-card h3{font-size:27px;font-weight:700;margin-bottom:16px;letter-spacing:-.01em;}
+.col-card p{font-size:17px;line-height:1.62;color:var(--text-dim);max-width:340px;padding-right:20px;}
+
+/* ===========================================
+   LAYOUT: MODULE / RANKED PANEL (type C)
+   =========================================== */
+.module-layout{display:flex;align-items:center;height:100%;gap:120px;}
+.module-left{max-width:560px;flex-shrink:0;}
+.module-left h2{font-size:68px;line-height:1.08;font-weight:700;letter-spacing:-.015em;margin-bottom:22px;}
+.module-left .sub{font-size:21px;color:var(--text-dim);line-height:1.6;margin-bottom:36px;}
+.panel{width:660px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,#0d0d0d,#050505);overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55);}
+.panel-header{display:flex;justify-content:space-between;align-items:center;padding:24px 28px;border-bottom:1px solid var(--line-soft);}
+.panel-header .ph-label{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;color:var(--text-dimmer);}
+.panel-header .ph-title{font-size:17px;font-weight:700;color:#fff;margin-top:4px;}
+.panel-header .ph-status{font-family:var(--font-mono);font-size:12px;color:var(--green);border:1px solid rgba(34,197,94,.4);border-radius:999px;padding:5px 11px;background:rgba(34,197,94,.08);}
+.panel-row{display:flex;align-items:center;gap:18px;padding:20px 28px;border-bottom:1px solid var(--line-soft);}
+.panel-row:last-of-type{border-bottom:none;}
+.panel-row .p-icon{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.panel-row .p-info{flex:1;min-width:0;}
+.panel-row .p-title-row{display:flex;align-items:center;gap:9px;}
+.panel-row .p-title{font-size:16.5px;font-weight:700;color:#fff;}
+.panel-row .p-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;color:#000;background:#fff;border-radius:5px;padding:2px 7px;font-weight:700;}
+.panel-row .p-meta{font-size:13px;color:var(--text-dimmer);margin-top:3px;}
+.panel-row .p-value{font-family:var(--font-mono);font-size:14px;color:var(--text-dim);flex-shrink:0;text-align:right;}
+.panel-footer{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;background:rgba(255,255,255,.02);}
+.panel-footer .pf-note{font-size:13px;color:var(--text-dimmer);display:flex;align-items:center;gap:8px;}
+.panel-footer .pf-note .b-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.panel-footer .pf-cta{font-size:13px;font-weight:700;color:#000;background:#fff;padding:10px 16px;border-radius:999px;}
+
+/* ===========================================
+   LAYOUT: THANK YOU
+   =========================================== */
+.thanks-slide .slide-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;}
+.thanks-slide h1{font-size:150px;font-weight:700;letter-spacing:-.02em;line-height:1;margin:26px 0;}
+.thanks-slide .sub{font-size:24px;color:var(--text-dim);margin-bottom:56px;}
+.thanks-slide .presenter-row{justify-content:center;}
+
+/* ===========================================
+   MISC
+   =========================================== */
+.slide-tag{position:absolute;top:56px;right:64px;}
+
+/* ===========================================
+   UNIQUE HERO VISUALS — one bespoke graphic per slide (1,2,5,8)
+   shared shell + per-slide content
+   =========================================== */
+.hero-visual{position:absolute;right:96px;top:calc(50% - 438px);width:700px;height:876px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(160deg,#0d0d0d,#000);overflow:hidden;box-shadow:0 44px 110px rgba(0,0,0,.62);display:flex;flex-direction:column;}
+.hv-badge{position:absolute;top:30px;left:30px;z-index:3;}
+.hv-tag{position:absolute;top:30px;right:30px;font-family:var(--font-mono);font-size:12px;color:var(--text-dimmer);border:1px solid var(--line);border-radius:999px;padding:7px 13px;z-index:3;}
+
+/* ---------- 1) GRAND TIMELINE (title slide) ---------- */
+.grand-timeline{padding:100px 46px 40px;}
+.gt-track{position:relative;flex:1;padding-left:22px;display:flex;flex-direction:column;justify-content:space-between;}
+.gt-line{position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:repeating-linear-gradient(to bottom, rgba(255,255,255,.4) 0 6px, transparent 6px 13px);}
+.gt-node{position:relative;display:flex;align-items:center;gap:20px;}
+.gt-dot{width:11px;height:11px;border-radius:50%;background:#000;border:2px solid rgba(255,255,255,.5);flex-shrink:0;z-index:2;}
+.gt-node.live .gt-dot{border-color:var(--green);background:var(--green);box-shadow:0 0 16px rgba(34,197,94,.75);animation:pulseDot 1.8s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 10px rgba(34,197,94,.6);}50%{box-shadow:0 0 22px rgba(34,197,94,1);}}
+.gt-yr{font-family:var(--font-mono);font-size:13.5px;color:var(--text-dimmer);display:block;letter-spacing:.03em;}
+.gt-node.live .gt-yr{color:var(--green);}
+.gt-ev{font-size:17.5px;font-weight:700;color:#fff;display:block;margin-top:2px;}
+.gt-era{font-size:12px;color:var(--text-dimmer);margin-top:2px;}
+
+/* ---------- 2) TURING TERMINAL (origins slide) ---------- */
+.terminal-visual{padding:0;}
+.term-chrome{display:flex;align-items:center;gap:9px;padding:26px 30px;border-bottom:1px solid var(--line-soft);flex-shrink:0;}
+.term-dot{width:12px;height:12px;border-radius:50%;}
+.term-dot.r{background:#ef4444;}.term-dot.a{background:#f59e0b;}.term-dot.g{background:#22c55e;}
+.term-fname{margin-left:14px;font-family:var(--font-mono);font-size:13px;color:var(--text-dimmer);}
+.term-body{flex:1;padding:46px 42px;font-family:var(--font-mono);font-size:19px;line-height:2.15;color:#8ef2a0;position:relative;overflow:hidden;}
+.term-body::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);pointer-events:none;}
+.tl-line{position:relative;z-index:1;}
+.tl-line .tl-tag{display:inline-block;width:26px;color:#5eead4;font-weight:700;}
+.tl-line.dim{color:rgba(142,242,160,.62);}
+.cursor{display:inline-block;width:11px;height:20px;background:#8ef2a0;margin-left:4px;vertical-align:middle;animation:blink 1s step-end infinite;}
+@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+.term-footer{padding:24px 30px;border-top:1px solid var(--line-soft);flex-shrink:0;}
+
+/* ---------- 3) NEURAL NETWORK (machine learning slide) ---------- */
+.neural-visual{padding:96px 40px 40px;align-items:center;}
+.neural-visual svg{width:100%;flex:1;}
+.nn-line{stroke:rgba(255,255,255,.10);stroke-width:1;transition:stroke .5s ease,stroke-width .5s ease;}
+.nn-line.active{stroke:rgba(34,197,94,.85);stroke-width:1.6;}
+.nn-node{fill:#0a0a0a;stroke:rgba(255,255,255,.5);stroke-width:1.6;transition:stroke .4s ease,fill .4s ease,filter .4s ease;}
+.nn-node.active{stroke:var(--green);fill:#0f2016;filter:drop-shadow(0 0 6px rgba(34,197,94,.8));}
+.nn-caption{display:flex;justify-content:space-between;align-items:center;width:100%;padding-top:24px;flex-shrink:0;}
+.nn-layer-labels{display:flex;justify-content:space-between;width:100%;font-family:var(--font-mono);font-size:11.5px;color:var(--text-dimmer);letter-spacing:.04em;padding:0 4px;}
+.nn-eq{font-family:var(--font-mono);font-size:14px;color:var(--text-dim);}
+
+/* ---------- 4) ATTENTION / GENERATION (modern AI slide) ---------- */
+.attn-visual{padding:96px 40px 34px;gap:22px;}
+.attn-caption{font-size:13.5px;color:var(--text-dimmer);text-align:center;margin-top:12px;}
+.attn-grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:4px;width:100%;aspect-ratio:1/1;}
+.attn-cell{border-radius:4px;background:rgba(34,197,94,.08);}
+.attn-tokens{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--text-dimmer);padding:0 2px;}
+.gen-card{margin-top:auto;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:22px 22px;}
+.gen-row{padding:10px 0;}
+.gen-row + .gen-row{border-top:1px solid var(--line-soft);}
+.gen-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-dimmer);}
+.gen-row.ai .gen-tag{color:var(--green);}
+.gen-row p{font-size:15.5px;color:#fff;margin-top:6px;line-height:1.5;}
+.gen-row.user p{color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ============ SLIDE 1 — TITLE / INTRO ============ -->
+    <section class="slide active title-slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner">
+        <span class="badge reveal"><span class="b-dot"></span>MRDU &nbsp;·&nbsp; CSE&#8209;F &nbsp;·&nbsp; Group Presentation</span>
+        <h1 class="reveal">History and<br><em>Evolution</em><br>of AI.</h1>
+        <p class="sub reveal">From a 1950s thought experiment to generative intelligence in everyone's pocket — seven decades of artificial intelligence, in nine chapters.</p>
+        <div class="title-actions reveal">
+          <button class="btn btn-primary" onclick="presentation.next()">Begin presentation →</button>
+          <span class="btn btn-ghost" style="cursor:default;">9 chapters · 3 presenters</span>
+        </div>
+        <div class="presenter-row reveal">
+          <div class="presenter-chip"><div class="avatar">TS</div><div class="info"><div class="name">T Sashank Sai</div><div class="roll">Roll No. 524</div></div></div>
+          <div class="presenter-chip"><div class="avatar">DK</div><div class="info"><div class="name">DNVS Krishna Koushik</div><div class="roll">Roll No. 466</div></div></div>
+          <div class="presenter-chip"><div class="avatar">AS</div><div class="info"><div class="name">Akshay Sai L</div><div class="roll">Roll No. 454</div></div></div>
+        </div>
+      </div>
+
+      <div class="hero-visual grand-timeline reveal-scale">
+        <div class="grid-tex"></div>
+        <span class="hv-badge badge" style="font-size:12px;padding:7px 12px 7px 10px;"><span class="b-dot"></span>Est. 1956</span>
+        <span class="hv-tag">70 yrs, one thread</span>
+        <div class="gt-track">
+          <div class="gt-line"></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">1950</span><span class="gt-ev">Turing Test proposed</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">1956</span><span class="gt-ev">Dartmouth · "AI" is named</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">1974</span><span class="gt-ev">First AI winter begins</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">1986</span><span class="gt-ev">Backpropagation spreads</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">2012</span><span class="gt-ev">Deep learning breaks through</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">2017</span><span class="gt-ev">The Transformer arrives</span></span></div>
+          <div class="gt-node"><span class="gt-dot"></span><span><span class="gt-yr">2022</span><span class="gt-ev">Generative AI goes mainstream</span></span></div>
+          <div class="gt-node live"><span class="gt-dot"></span><span><span class="gt-yr">Today</span><span class="gt-ev">The story keeps going</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 2 — PERSON 1 / HERO ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner hero-layout">
+        <div class="hero-left">
+          <span class="badge reveal"><span class="b-dot"></span>Presenter 01 &nbsp;·&nbsp; T Sashank Sai — 524</span>
+          <h1 class="reveal">Thinking machines,<br><em>born in code.</em></h1>
+          <p class="sub reveal">1950 – 1956. Alan Turing asks whether a machine can think — and a small summer workshop at Dartmouth gives the field its name.</p>
+        </div>
+      </div>
+      <div class="hero-visual terminal-visual reveal-scale">
+        <div class="term-chrome"><span class="term-dot r"></span><span class="term-dot a"></span><span class="term-dot g"></span><span class="term-fname">imitation_game.sh — 1950</span></div>
+        <div class="term-body">
+          <div class="tl-line"><span class="tl-tag">Q</span>Are you a machine, or a human?</div>
+          <div class="tl-line dim"><span class="tl-tag">A</span>I am whichever you cannot tell apart.</div>
+          <div class="tl-line"><span class="tl-tag">Q</span>Can a machine ever be said to think?</div>
+          <div class="tl-line dim"><span class="tl-tag">A</span>Ask me something only a mind could answer<span class="cursor"></span></div>
+        </div>
+        <div class="term-footer"><span class="badge" style="font-size:12.5px;"><span class="b-dot"></span>Dartmouth Workshop · "AI" coined, 1956</span></div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 3 — PERSON 1 / THREE COLUMN ============ -->
+    <section class="slide">
+      <div class="slide-inner columns-layout">
+        <div class="col-header reveal">
+          <div class="eyebrow"><span class="rule"></span>FOUNDATIONS</div>
+          <h2>Three sparks that <em>started</em> it all.</h2>
+          <p class="sub">Ideas from mathematics, logic and psychology collided to create an entirely new discipline.</p>
+        </div>
+        <div class="col-grid stagger">
+          <div class="col-card"><span class="num">01</span><div class="icon">◆</div><h3>The Turing Test</h3><p>Alan Turing's 1950 "imitation game" asked whether a machine's behaviour could be told apart from a human's — reframing the question "can machines think?" entirely.</p></div>
+          <div class="col-card"><span class="num">02</span><div class="icon">✦</div><h3>Dartmouth Workshop</h3><p>In 1956, John McCarthy coined the term "Artificial Intelligence" at a Dartmouth summer workshop that formally launched the field as a discipline.</p></div>
+          <div class="col-card"><span class="num">03</span><div class="icon">●</div><h3>The Logic Theorist</h3><p>Newell and Simon's 1956 program proved mathematical theorems on its own — widely regarded as the very first working artificial intelligence program.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 4 — PERSON 1 / MODULE PANEL ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner module-layout">
+        <div class="module-left reveal">
+          <div class="eyebrow"><span class="rule"></span>MODULE · SETBACKS</div>
+          <h2>When the<br>funding <em>froze.</em></h2>
+          <p class="sub">Bold promises met limited results — and AI hit two long, quiet winters before it grew up.</p>
+        </div>
+        <div class="panel reveal-scale">
+          <div class="panel-header">
+            <div><div class="ph-label">TIMELINE · SETBACKS</div><div class="ph-title">AI Winters &amp; Recoveries</div></div>
+            <div class="ph-status">1969 – 1993</div>
+          </div>
+          <div class="panel-row"><div class="p-icon">△</div><div class="p-info"><div class="p-title-row"><span class="p-title">Perceptron Critique</span></div><div class="p-meta">Minsky &amp; Papert expose its limits</div></div><div class="p-value">1969</div></div>
+          <div class="panel-row"><div class="p-icon">✕</div><div class="p-info"><div class="p-title-row"><span class="p-title">First AI Winter</span><span class="p-tag">CUT</span></div><div class="p-meta">Lighthill Report slashes UK/US funding</div></div><div class="p-value">1974–80</div></div>
+          <div class="panel-row"><div class="p-icon">▲</div><div class="p-info"><div class="p-title-row"><span class="p-title">Expert Systems Boom</span></div><div class="p-meta">MYCIN &amp; XCON go commercial</div></div><div class="p-value">1980–87</div></div>
+          <div class="panel-row"><div class="p-icon">✕</div><div class="p-info"><div class="p-title-row"><span class="p-title">Second AI Winter</span><span class="p-tag">CUT</span></div><div class="p-meta">Lisp-machine market collapses</div></div><div class="p-value">1987–93</div></div>
+          <div class="panel-footer"><div class="pf-note"><span class="b-dot"></span>Lesson: hype cycles are not progress</div><div class="pf-cta">Next chapter →</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 5 — PERSON 2 / HERO ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner hero-layout">
+        <div class="hero-left">
+          <span class="badge reveal"><span class="b-dot"></span>Presenter 02 &nbsp;·&nbsp; DNVS Krishna Koushik — 466</span>
+          <h1 class="reveal">Machines that <em>learn,</em><br>not just follow.</h1>
+          <p class="sub reveal">1980s – 2000s. Statistical learning and neural networks quietly rebuild AI from the ground up, trading hand-written rules for data.</p>
+        </div>
+      </div>
+      <div class="hero-visual neural-visual reveal-scale">
+        <span class="hv-badge badge" style="font-size:12px;padding:7px 12px 7px 10px;"><span class="b-dot"></span>Chapter 02</span>
+        <span class="hv-tag">Neural Network</span>
+        <svg id="nnSvg" viewBox="0 0 620 560" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="nn-layer-labels"><span>Input</span><span>Hidden</span><span>Hidden</span><span>Output</span></div>
+        <div class="nn-caption"><span class="badge" style="font-size:11.5px;padding:6px 12px 6px 10px;"><span class="b-dot"></span>Backpropagation, 1986</span><span class="nn-eq">y = &sigma;(Wx + b)</span></div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 6 — PERSON 2 / THREE COLUMN ============ -->
+    <section class="slide">
+      <div class="slide-inner columns-layout">
+        <div class="col-header reveal">
+          <div class="eyebrow"><span class="rule"></span>BREAKTHROUGHS</div>
+          <h2>Three ideas that <em>rebuilt</em> AI.</h2>
+          <p class="sub">Long before "deep learning" was a headline, three quiet breakthroughs made it possible.</p>
+        </div>
+        <div class="col-grid stagger">
+          <div class="col-card"><span class="num">01</span><div class="icon">◆</div><h3>Backpropagation</h3><p>Rumelhart, Hinton and Williams show in 1986 that multi-layer networks can learn by propagating error backward through every layer.</p></div>
+          <div class="col-card"><span class="num">02</span><div class="icon">✦</div><h3>Support Vector Machines</h3><p>In the 1990s, statistical learning theory delivers mathematically grounded classifiers that outperform earlier rule-based systems.</p></div>
+          <div class="col-card"><span class="num">03</span><div class="icon">●</div><h3>Convolutional Networks</h3><p>Yann LeCun's 1998 LeNet-5 proves neural networks can read handwritten digits reliably — the blueprint for modern computer vision.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 7 — PERSON 2 / MODULE PANEL ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner module-layout">
+        <div class="module-left reveal">
+          <div class="eyebrow"><span class="rule"></span>MODULE · SCALE</div>
+          <h2>When<br><em>compute</em> caught up.</h2>
+          <p class="sub">Bigger datasets and GPU horsepower turned small academic ideas into industrial breakthroughs.</p>
+        </div>
+        <div class="panel reveal-scale">
+          <div class="panel-header">
+            <div><div class="ph-label">TIMELINE · COMPUTE ERA</div><div class="ph-title">Data + GPUs = Deep Learning</div></div>
+            <div class="ph-status">2006 – 2012</div>
+          </div>
+          <div class="panel-row"><div class="p-icon">◐</div><div class="p-info"><div class="p-title-row"><span class="p-title">Deep Belief Networks</span></div><div class="p-meta">Hinton popularises "deep learning"</div></div><div class="p-value">2006</div></div>
+          <div class="panel-row"><div class="p-icon">▦</div><div class="p-info"><div class="p-title-row"><span class="p-title">ImageNet Dataset</span></div><div class="p-meta">14M labelled images fuel supervised learning</div></div><div class="p-value">2009</div></div>
+          <div class="panel-row"><div class="p-icon">⚡</div><div class="p-info"><div class="p-title-row"><span class="p-title">GPU Computing</span></div><div class="p-meta">CUDA turns graphics cards into AI accelerators</div></div><div class="p-value">2007+</div></div>
+          <div class="panel-row"><div class="p-icon">▲</div><div class="p-info"><div class="p-title-row"><span class="p-title">AlexNet</span><span class="p-tag">WIN</span></div><div class="p-meta">GPU-trained CNN wins ImageNet by a huge margin</div></div><div class="p-value">2012</div></div>
+          <div class="panel-footer"><div class="pf-note"><span class="b-dot"></span>Data and compute became the new algorithm</div><div class="pf-cta">Next chapter →</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 8 — PERSON 3 / HERO ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner hero-layout">
+        <div class="hero-left">
+          <span class="badge reveal"><span class="b-dot"></span>Presenter 03 &nbsp;·&nbsp; Akshay Sai L — 454</span>
+          <h1 class="reveal">Generative,<br><em>everywhere,</em> instantly.</h1>
+          <p class="sub reveal">2017 – today. A single architecture — the Transformer — powers a new generation of AI that writes, sees, and creates.</p>
+        </div>
+      </div>
+      <div class="hero-visual attn-visual reveal-scale">
+        <span class="hv-badge badge" style="font-size:12px;padding:7px 12px 7px 10px;"><span class="b-dot"></span>Chapter 03</span>
+        <span class="hv-tag">Self-Attention</span>
+        <div class="attn-grid" id="attnGrid"></div>
+        <div class="attn-tokens"><span>The</span><span>cat</span><span>sat</span><span>on</span><span>the</span><span>mat</span></div>
+        <p class="attn-caption">Every token weighs every other token — the core idea behind the Transformer, 2017.</p>
+        <div class="gen-card">
+          <div class="gen-row user"><span class="gen-tag">PROMPT</span><p>Explain photosynthesis simply.</p></div>
+          <div class="gen-row ai"><span class="gen-tag">GENERATED</span><p>Plants turn sunlight into energy using chlorophyll<span class="cursor"></span></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 9 — PERSON 3 / THREE COLUMN ============ -->
+    <section class="slide">
+      <div class="slide-inner columns-layout">
+        <div class="col-header reveal">
+          <div class="eyebrow"><span class="rule"></span>MODERN AI</div>
+          <h2>Three pillars of the <em>current</em> wave.</h2>
+          <p class="sub">One architecture and two ideas turned research demos into products used by billions.</p>
+        </div>
+        <div class="col-grid stagger">
+          <div class="col-card"><span class="num">01</span><div class="icon">◆</div><h3>Transformers</h3><p>"Attention Is All You Need" (2017) replaces recurrence with self-attention, enabling massively parallel training on huge text corpora.</p></div>
+          <div class="col-card"><span class="num">02</span><div class="icon">✦</div><h3>Large Language Models</h3><p>BERT and GPT scale transformers to billions of parameters, learning grammar, facts and reasoning patterns directly from raw text.</p></div>
+          <div class="col-card"><span class="num">03</span><div class="icon">●</div><h3>Generative AI</h3><p>ChatGPT, DALL·E and Stable Diffusion put generative models directly into everyday hands from 2022 onward — AI becomes mainstream.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 10 — PERSON 3 / MODULE PANEL ============ -->
+    <section class="slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner module-layout">
+        <div class="module-left reveal">
+          <div class="eyebrow"><span class="rule"></span>MODULE · WHAT'S NEXT</div>
+          <h2>Where AI goes<br><em>from here.</em></h2>
+          <p class="sub">The open questions and research frontiers shaping the next decade of AI.</p>
+        </div>
+        <div class="panel reveal-scale">
+          <div class="panel-header">
+            <div><div class="ph-label">ROADMAP · OPEN QUESTIONS</div><div class="ph-title">The Road Ahead</div></div>
+            <div class="ph-status">Ongoing</div>
+          </div>
+          <div class="panel-row"><div class="p-icon">◎</div><div class="p-info"><div class="p-title-row"><span class="p-title">Multimodal AI</span></div><div class="p-meta">Models that see, hear and reason together</div></div><div class="p-value">Now</div></div>
+          <div class="panel-row"><div class="p-icon">▶</div><div class="p-info"><div class="p-title-row"><span class="p-title">Agentic AI</span><span class="p-tag">NEW</span></div><div class="p-meta">Systems that plan and act, not just respond</div></div><div class="p-value">Now</div></div>
+          <div class="panel-row"><div class="p-icon">◈</div><div class="p-info"><div class="p-title-row"><span class="p-title">AI Alignment &amp; Safety</span></div><div class="p-meta">Making powerful models predictable and safe</div></div><div class="p-value">Ongoing</div></div>
+          <div class="panel-row"><div class="p-icon">?</div><div class="p-info"><div class="p-title-row"><span class="p-title">Artificial General Intelligence</span></div><div class="p-meta">The long-standing goal — still undefined</div></div><div class="p-value">Open</div></div>
+          <div class="panel-footer"><div class="pf-note"><span class="b-dot"></span>The story is still being written</div><div class="pf-cta">Thank you →</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 11 — THANK YOU ============ -->
+    <section class="slide thanks-slide">
+      <div class="grid-tex"></div>
+      <div class="slide-inner">
+        <span class="badge reveal"><span class="b-dot"></span>History and Evolution of AI</span>
+        <h1 class="reveal">Thank <em>You.</em></h1>
+        <p class="sub reveal">MRDU &nbsp;·&nbsp; CSE&#8209;F &nbsp;·&nbsp; Questions welcome</p>
+        <div class="presenter-row reveal">
+          <div class="presenter-chip"><div class="avatar">TS</div><div class="info"><div class="name">T Sashank Sai</div><div class="roll">Roll No. 524</div></div></div>
+          <div class="presenter-chip"><div class="avatar">DK</div><div class="info"><div class="name">DNVS Krishna Koushik</div><div class="roll">Roll No. 466</div></div></div>
+          <div class="presenter-chip"><div class="avatar">AS</div><div class="info"><div class="name">Akshay Sai L</div><div class="roll">Roll No. 454</div></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent chrome: wordmark / counter / nav -->
+  <div class="stage-chrome" id="stageChrome">
+    <div class="progress-track" id="progressTrack" style="width:9.09%;"></div>
+    <div class="wordmark">AI<small>MRDU · CSE-F</small></div>
+    <div class="counter" id="slideCounter">01 / 11</div>
+    <div class="deck-controls-inner">
+      <button class="nav-btn" id="prevBtn" aria-label="Previous slide">←</button>
+      <button class="nav-btn" id="nextBtn" aria-label="Next slide">→</button>
+    </div>
+  </div>
+
+  <!-- Inline editing affordance -->
+  <div class="edit-hotzone" style="position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer;"></div>
+  <button class="edit-toggle" id="editToggle" title="Edit mode (E)" style="position:fixed;top:16px;left:16px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;width:40px;height:40px;font-size:16px;">✏️</button>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+class SlidePresentation{
+  constructor(){
+    this.slides=document.querySelectorAll('.slide');
+    this.currentSlide=0;
+    this.stage=document.getElementById('deckStage');
+    this.counter=document.getElementById('slideCounter');
+    this.progress=document.getElementById('progressTrack');
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    this.setupButtons();
+    this.showSlide(0);
+  }
+  setupStageScale(){
+    const scale=()=>{
+      const factor=Math.min(window.innerWidth/1920, window.innerHeight/1080);
+      const x=(window.innerWidth-1920*factor)/2;
+      const y=(window.innerHeight-1080*factor)/2;
+      this.stage.style.transform=`translate(${x}px, ${y}px) scale(${factor})`;
+    };
+    scale();
+    window.addEventListener('resize', scale);
+  }
+  setupKeyboardNav(){
+    document.addEventListener('keydown',(e)=>{
+      if(e.target.getAttribute && e.target.getAttribute('contenteditable')) return;
+      if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); this.next(); }
+      if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); this.prev(); }
+      if(e.key==='Home'){ this.showSlide(0); }
+      if(e.key==='End'){ this.showSlide(this.slides.length-1); }
+    });
+  }
+  setupTouchNav(){
+    let startX=0, startY=0;
+    this.stage.addEventListener('touchstart',(e)=>{ startX=e.touches[0].clientX; startY=e.touches[0].clientY; },{passive:true});
+    this.stage.addEventListener('touchend',(e)=>{
+      const dx=e.changedTouches[0].clientX-startX;
+      const dy=e.changedTouches[0].clientY-startY;
+      if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>50){ dx<0 ? this.next() : this.prev(); }
+    },{passive:true});
+  }
+  setupWheelNav(){
+    let locked=false;
+    window.addEventListener('wheel',(e)=>{
+      if(locked) return;
+      if(Math.abs(e.deltaY)<28) return;
+      locked=true;
+      e.deltaY>0 ? this.next() : this.prev();
+      setTimeout(()=>{locked=false;},650);
+    },{passive:true});
+  }
+  setupButtons(){
+    document.getElementById('nextBtn').addEventListener('click',()=>this.next());
+    document.getElementById('prevBtn').addEventListener('click',()=>this.prev());
+  }
+  next(){ this.showSlide(this.currentSlide+1); }
+  prev(){ this.showSlide(this.currentSlide-1); }
+  showSlide(index){
+    this.currentSlide=Math.max(0, Math.min(index, this.slides.length-1));
+    this.slides.forEach((slide,i)=>{
+      slide.classList.toggle('active', i===this.currentSlide);
+      slide.classList.toggle('visible', i===this.currentSlide);
+    });
+    const total=this.slides.length;
+    this.counter.textContent=String(this.currentSlide+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    this.progress.style.width=(((this.currentSlide+1)/total)*100)+'%';
+  }
+}
+const presentation=new SlidePresentation();
+
+/* ===========================================
+   BESPOKE VISUAL 1 — Neural Network diagram (slide 5)
+   =========================================== */
+(function buildNeuralNet(){
+  const svg=document.getElementById('nnSvg');
+  if(!svg) return;
+  const NS='http://www.w3.org/2000/svg';
+  const layers=[4,6,6,3];
+  const xs=[40,220,400,580];
+  const H=560;
+  const coords=layers.map((n,li)=>{
+    const arr=[];
+    const step=H/(n+1);
+    for(let i=0;i<n;i++){ arr.push({x:xs[li], y:step*(i+1)}); }
+    return arr;
+  });
+  // draw connecting lines first (so nodes render on top)
+  const lineGroups=[];
+  for(let li=0; li<coords.length-1; li++){
+    const group=[];
+    coords[li].forEach((a)=>{
+      coords[li+1].forEach((b)=>{
+        const line=document.createElementNS(NS,'line');
+        line.setAttribute('x1',a.x); line.setAttribute('y1',a.y);
+        line.setAttribute('x2',b.x); line.setAttribute('y2',b.y);
+        line.setAttribute('class','nn-line');
+        svg.appendChild(line);
+        group.push(line);
+      });
+    });
+    lineGroups.push(group);
+  }
+  // draw nodes
+  const nodeGroups=coords.map(layer=>layer.map(pt=>{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); c.setAttribute('r',9);
+    c.setAttribute('class','nn-node');
+    svg.appendChild(c);
+    return c;
+  }));
+  // animate a signal pulsing left -> right through the layers
+  let step=0;
+  function pulse(){
+    nodeGroups.forEach(g=>g.forEach(n=>n.classList.remove('active')));
+    lineGroups.forEach(g=>g.forEach(l=>l.classList.remove('active')));
+    const li=step % nodeGroups.length;
+    nodeGroups[li].forEach(n=>n.classList.add('active'));
+    if(li < lineGroups.length){ lineGroups[li].forEach(l=>l.classList.add('active')); }
+    step++;
+  }
+  pulse();
+  setInterval(pulse, 850);
+})();
+
+/* ===========================================
+   BESPOKE VISUAL 2 — Self-attention heatmap (slide 8)
+   =========================================== */
+(function buildAttentionGrid(){
+  const grid=document.getElementById('attnGrid');
+  if(!grid) return;
+  const n=6;
+  // hand-tuned weights: strong diagonal (self-attention) + a few learned relations
+  const highlight={ '1-2':0.62, '2-1':0.5, '3-5':0.5, '5-3':0.4, '0-1':0.34, '1-0':0.28 };
+  for(let i=0;i<n;i++){
+    for(let j=0;j<n;j++){
+      let w = i===j ? 0.82 : Math.max(0.05, 0.32 - Math.abs(i-j)*0.06);
+      const key=i+'-'+j;
+      if(highlight[key]!==undefined) w=highlight[key];
+      const cell=document.createElement('div');
+      cell.className='attn-cell';
+      cell.style.background=`rgba(34,197,94,${w})`;
+      grid.appendChild(cell);
+    }
+  }
+})();
+
+/* ===========================================
+   INLINE EDIT MODE (lightweight, contenteditable + localStorage)
+   =========================================== */
+class InlineEditor{
+  constructor(){
+    this.isActive=false;
+    this.storeKey='ai-history-deck-edits-v1';
+    this.editableSelector='.slide h1, .slide h2, .slide h3, .slide p, .slide .badge, .slide .eyebrow, .slide .yr, .slide .ev, .slide .p-title, .slide .p-meta, .slide .p-value, .slide .name, .slide .roll, .slide .ph-title, .slide .ph-label';
+    this.loadSaved();
+  }
+  toggleEditMode(){
+    this.isActive=!this.isActive;
+    document.querySelectorAll(this.editableSelector).forEach(el=>{
+      el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+      el.style.outline = this.isActive ? '1px dashed rgba(255,255,255,.25)' : 'none';
+    });
+    if(!this.isActive){ this.save(); }
+    document.getElementById('editToggle').classList.toggle('active', this.isActive);
+    document.getElementById('editToggle').style.opacity = this.isActive ? '1' : '';
+    document.getElementById('editToggle').style.pointerEvents = this.isActive ? 'auto' : '';
+  }
+  save(){
+    try{
+      const data={};
+      document.querySelectorAll(this.editableSelector).forEach((el,i)=>{ data[i]=el.innerHTML; });
+      localStorage.setItem(this.storeKey, JSON.stringify(data));
+    }catch(e){ console.warn('Save failed', e); }
+  }
+  loadSaved(){
+    try{
+      const raw=localStorage.getItem(this.storeKey);
+      if(!raw) return;
+      const data=JSON.parse(raw);
+      document.querySelectorAll(this.editableSelector).forEach((el,i)=>{ if(data[i]!==undefined) el.innerHTML=data[i]; });
+    }catch(e){ /* ignore */ }
+  }
+}
+const editor=new InlineEditor();
+const hotzone=document.querySelector('.edit-hotzone');
+const editToggle=document.getElementById('editToggle');
+let hideTimeout=null;
+hotzone.addEventListener('mouseenter',()=>{ clearTimeout(hideTimeout); editToggle.style.opacity='1'; editToggle.style.pointerEvents='auto'; });
+hotzone.addEventListener('mouseleave',()=>{ hideTimeout=setTimeout(()=>{ if(!editor.isActive){ editToggle.style.opacity=''; editToggle.style.pointerEvents=''; } },400); });
+editToggle.addEventListener('mouseenter',()=>{ clearTimeout(hideTimeout); });
+editToggle.addEventListener('mouseleave',()=>{ hideTimeout=setTimeout(()=>{ if(!editor.isActive){ editToggle.style.opacity=''; editToggle.style.pointerEvents=''; } },400); });
+editToggle.addEventListener('click',()=>editor.toggleEditMode());
+hotzone.addEventListener('click',()=>editor.toggleEditMode());
+document.addEventListener('keydown',(e)=>{
+  if((e.key==='e'||e.key==='E') && !(e.target.getAttribute && e.target.getAttribute('contenteditable')==='true')){
+    editor.toggleEditMode();
+  }
+});
+</script>
+</body>
+</html>
